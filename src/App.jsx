@@ -1,8 +1,6 @@
 import { useEffect } from 'react'
 import { HashRouter, Routes, Route, NavLink, Navigate, useLocation } from 'react-router-dom'
 import { Home, Library as LibraryIcon, ScanLine, BarChart3, UserRound, Loader2, Bookmark, Activity, BookOpen, Sprout } from 'lucide-react'
-import { auth } from './lib/auth'
-import { realtime } from './lib/realtime'
 import { logActivity } from './activity'
 import { profileReady, profileTag } from './levels'
 import GrammarLab from './pages/GrammarLab'
@@ -24,6 +22,16 @@ import MyShelf from './pages/MyShelf'
 import TalkFahim from './pages/TalkFahim'
 import FooterCredit from './components/FooterCredit'
 import A11yPanel from './components/A11yPanel'
+
+const auth = {
+  isAppOwner: () => false,
+}
+
+const realtime = {
+  presence: () => ({
+    leave: () => {},
+  }),
+}
 
 const TABS = [
   { to: '/', icon: Home, label: 'الرئيسية', end: true },
