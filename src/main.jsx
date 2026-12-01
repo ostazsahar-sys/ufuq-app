@@ -552,4 +552,217 @@ class ErrorBoundary extends React.Component {
             background: '#fafafa', color: '#18181b',
           }}
         >
-          <h2
+          <h2 style={{ margin: '0 0 6px', fontSize: 18, fontWeight: 700 }}>
+            {words.wrong}
+          </h2>
+          <button
+            onClick={() => window.location.reload()}
+            style={{ marginTop: 16, padding: '10px 24px', fontSize: 14, fontWeight: 600, borderRadius: 10, border: 'none', background: '#18181b', color: '#fff', cursor: 'pointer' }}
+          >
+            {words.reload}
+          </button>
+          {/* Raw error text is for the owner debugging, not the end user —
+              collapsed by default, always LTR (it's code). */}
+          <details style={{ marginTop: 24, maxWidth: 480, width: '100%', fontSize: 12, color: '#71717a' }}>
+            <summary style={{ cursor: 'pointer' }}>{words.details}</summary>
+            <pre dir="ltr" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', textAlign: 'left', fontSize: 12, color: '#52525b', background: '#f4f4f5', padding: 12, borderRadius: 8, border: '1px solid #e4e4e7', marginTop: 8 }}>
+              {this.state.error.message}
+            </pre>
+          </details>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
+
+// Dismiss the inline cold-boot splash (injected into published HTML at build
+// time) once we've mounted SOMETHING — the app or the lock screen. Called from
+// the mounters (not on a timer) so the splash never fades to an empty #root
+// while the async gate check is still in flight. No-op in the editor preview.
+function dismissSplash() {
+  const el = document.getElementById('app-splash')
+  if (!el) return
+  const hide = () => {
+    el.classList.add('hide')
+    setTimeout(() => el.remove(), 450)
+  }
+  // Double rAF: let React commit, then let the browser paint the first frame,
+  // before fading the splash out — avoids a flash of empty #root.
+  requestAnimationFrame(() => requestAnimationFrame(hide))
+}
+
+// One shared React root: the seed/reconcile boot path below may need to swap
+// an already-mounted app for the lock screen — calling createRoot twice on the
+// same container is a React error, so both mounters render into this root.
+let _reactRoot = null
+function getReactRoot() {
+  if (!_reactRoot) _reactRoot = ReactDOM.createRoot(document.getElementById('root'))
+  return _reactRoot
+}
+
+// When a different account signs in after one left the page — or replaces
+// one directly (a shop tablet, a family phone) — every screen of the app
+// starts over, so nothing the previous person saw stays on screen for the
+// next one. The platform's own lists follow any change by themselves; this
+// covers what the app keeps in its own state. A sign-out on its own, a guest
+// signing in and the same person signing back in keep the screens. The
+// restart waits for the code that signed in to finish (`await team.login();
+// navigate(…)` must land on the restarted app, not on the router it just
+// left). P11.
+function AccountBoundary({ children }) {
+  const [k, setK] = React.useState(identityAccountEpoch)
+  React.useEffect(() => {
+    const off = onIdentityChange(({ accountEpoch }) => { setTimeout(() => setK(accountEpoch), 0) })
+    setK(identityAccountEpoch()) // a change between the first render and this subscription
+    return off
+  }, [])
+  return <React.Fragment key={k}>{children}</React.Fragment>
+}
+
+// Which screen is up decides what a gate refusal does: the app reloads into
+// the lock screen, the lock screen stays put (_gate.js handleGatedResponse, P65).
+function mountApp() {
+  noteGateScreen('app')
+  getReactRoot().render(
+    <React.StrictMode>
+      <ErrorBoundary>
+        <AccountBoundary>
+          <App />
+        </AccountBoundary>
+        {_WK_GAME ? null : <WhackaBadge />}
+      </ErrorBoundary>
+    </React.StrictMode>,
+  )
+  dismissSplash()
+}
+
+function mountLock(status) {
+  noteGateScreen('lock')
+  getReactRoot().render(
+    <React.StrictMode>
+      <ErrorBoundary>
+        <GateLock status={status} />
+      </ErrorBoundary>
+    </React.StrictMode>,
+  )
+  dismissSplash()
+}
+
+// Private-app gate: before rendering ANY app content, ask the server whether
+// this app is locked and whether this device is already through. A magic link
+// (`#k=`) auto-unlocks first. Locked + not unlocked → the lock screen; otherwise
+// the app. The splash covers the round trip. The server gates data regardless —
+// this is the UX layer. Fail-open on any error (mount the app; the server still
+// protects the data) so a hiccup never bricks a public app.
+//
+// Fast path (mirrors _branding.js's seed/reconcile): when the last
+// server-confirmed answer for this device was "not gated", mount immediately —
+// no awaited US round trip on every launch of a public app — and reconcile
+// with the server async. If the owner has since enabled the gate, swap to the
+// lock screen. No cached answer, a cached "gated", or a magic-link key in the
+// URL → the awaited path (a private app must never flash its content).
+async function bootGated() {
+  const projectId = import.meta.env.VITE_PROJECT_ID
+  if (!projectId || import.meta.env.VITE_PREVIEW_TOKEN) { mountApp(); return }
+  const magic = popMagicKey()
+
+  if (!magic && gateSeedIsOpen()) {
+    mountApp()
+    fetchGateStatus().then((status) => {
+      if (!status) return
+      setGateSeed(!status.gated)
+      if (!status.gated) { clearGateToken(); return }
+      if (!status.unlocked) mountLock(status)
+    }).catch(() => { /* fail-open — app is already mounted */ })
+    return
+  }
+
+  try {
+    if (magic) { try { await submitGateCode(magic) } catch {} }
+    const status = await fetchGateStatus()
+    if (status) setGateSeed(!status.gated)
+    if (!status || !status.gated || status.unlocked) {
+      // Gate was turned off → drop any leftover pass so it doesn't cause a wasted
+      // claim refetch on every boot.
+      if (status && !status.gated) clearGateToken()
+      mountApp(); return
+    }
+    mountLock(status)
+  } catch {
+    // Probe failed (timeout / network / 5xx). Fail open — unless an earlier boot
+    // confirmed the gate: then the lock, so a slow link never loops
+    // mount → 401 gated → reload → probe timeout → mount … (review 2026-09-27).
+    if (gateSeedIsLocked()) mountLock({ gated: true, unlocked: false })
+    else mountApp()
+  }
+}
+
+// ── Google OAuth return ──────────────────────────────────────────────
+// Exchange a single-use wk_code for the session bundle, persist it, then
+// reload so auth.js / getAppUserId() pick up the signed-in identity on a
+// clean boot. Shared by the web return path (handleOAuthReturn below) and the
+// native deep-link path (appUrlOpen while the app is running). `continueBoot`
+// (web path only) runs on failure — and on success when the browser blocks
+// site storage, where a reload would come back signed OUT because the session
+// only exists in memory (taswikpro 0902: two Google round-trips, both "failed").
+function exchangeWkCode(code, continueBoot) {
+  const API_BASE = import.meta.env.VITE_API_BASE || ''
+  // The one first-screen-blocking request outside lib/: give it a deadline too
+  // (a stalled exchange used to hold the splash for good — review 2026-09-27).
+  sdkFetch(`${API_BASE}/api/auth/exchange-code`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code }),
+  }, { timeoutMs: 15_000, route: 'auth/exchange-code' })
+    .then((res) => (res.ok ? res.json() : Promise.reject(new Error('exchange failed'))))
+    .then(({ token, supabaseToken, user }) => {
+      // Data written on this device before signing in stays with the device
+      // (ran 0928: by design) — the `__whacka_migration_pending` flag once
+      // written here was read by nothing and is gone (2026-09-28).
+      try {
+        storeSet('__whacka_auth_token', token)
+        storeSet('__whacka_auth_user', JSON.stringify(user))
+      } catch { /* ignore */ }
+      if (supabaseToken) setSupabaseToken(supabaseToken)
+      if (storageDenied() && typeof continueBoot === 'function') {
+        // Adopt the in-memory session and boot in place. Dynamic import: apps
+        // that never touch auth don't pay for the modal bundle on this rare path.
+        import('./lib/auth')
+          .then(({ adoptSession }) => adoptSession(user || null))
+          .catch(() => {})
+          .finally(continueBoot)
+        return
+      }
+      window.location.reload()
+    })
+    .catch((err) => {
+      console.error('[auth] Google sign-in exchange failed:', err)
+      if (typeof continueBoot === 'function') continueBoot()
+    })
+}
+
+// /auth/app-callback lands here with `#wk_code=<one-time>&wk_to=<page>` (or
+// `?wk_auth_error=1#wk_to=<page>` when the sign-in failed). The shell
+// (index.html) consumes that fragment BEFORE any module evaluates — stashes
+// it on window.__wkOAuth and puts the page back in the address bar — so app
+// code that normalises the address at module scope can never erase the code
+// or the page. Then: exchange the code, reload — the reload, or the plain
+// mount on failure, boots on that page instead of the app root. The fragment
+// fallback below covers a shell that predates the stash (same order: restore
+// FIRST — root-anchored by construction, so it only rewrites the bar).
+;(function handleOAuthReturn() {
+  let code = null
+  try {
+    const stashed = window.__wkOAuth
+    const ret = stashed || parseOAuthReturnHash(location.hash)
+    if (stashed || ret.matched) {
+      code = ret.code || null
+      if (!stashed) history.replaceState(null, '', ret.to || (location.pathname + location.search))
+      try { delete window.__wkOAuth } catch { /* ignore */ }
+    }
+  } catch { /* ignore */ }
+
+  if (!code) { bootGated(); return }
+  exchangeWkCode(code, bootGated)
+})()
