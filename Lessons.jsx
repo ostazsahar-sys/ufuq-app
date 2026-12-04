@@ -3,11 +3,11 @@ import {
   CheckCircle2, XCircle, ChevronLeft, ArrowRight, BookOpen,
   Sparkles, RotateCcw, Target, Loader2, Feather,
 } from 'lucide-react'
-import { db } from '../lib/db'
-import { GRADES, gradeLabel } from '../levels'
-import { LESSONS, LESSON_TRACKS, lessonsByTrack, trackInfo } from '../lessonsContent'
-import Fahim from '../components/Fahim'
-import FooterCredit from '../components/FooterCredit'
+import { db } from './db.js'
+import { GRADES, gradeLabel } from './levels.js'
+import { LESSONS, LESSON_TRACKS, lessonsByTrack, trackInfo } from './lessonsContent.js'
+import Fahim from './Fahim.jsx'
+import FooterCredit from './FooterCredit.jsx'
 
 const BEST_KEY = (id) => id
 
