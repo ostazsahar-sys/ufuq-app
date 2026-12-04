@@ -1,6 +1,6 @@
 // تسجيل نشاط الطالبات لمركز المؤشرات (لا تقرؤه إلا مالكة التطبيق)
-import { db } from './lib/db'
-import { auth } from './lib/auth'
+import { db } from '../db.js'
+import { auth } from '../auth.js'
 
 export const DASH_GROUP = 'key:teacher-dashboard'
 const OPTS = { groupId: DASH_GROUP, visibleTo: 'creator-and-admin' }
