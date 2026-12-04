@@ -3,12 +3,12 @@ import {
   BookOpen, ChevronLeft, ArrowRight, CheckCircle2, XCircle,
   Sprout, Loader2, RotateCcw, Bookmark, ScrollText, Sparkles, GraduationCap,
 } from 'lucide-react'
-import { db } from '../lib/db'
-import { gradeLabel } from '../levels'
-import { NOVELS, novelById } from '../novelsContent'
-import SceneArt from '../components/SceneArt'
-import Fahim from '../components/Fahim'
-import FooterCredit from '../components/FooterCredit'
+import { db } from './db.js'
+import { gradeLabel } from './levels.js'
+import { NOVELS, novelById } from './novelsContent.js'
+import SceneArt from './SceneArt.jsx'
+import Fahim from './Fahim.jsx'
+import FooterCredit from './FooterCredit.jsx'
 
 const GRADE_FILTERS = [9, 10, 11, 12]
 
