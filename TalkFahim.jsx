@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight, Mic, Square, Send, Loader2, Volume2, VolumeX, BookOpen, X } from 'lucide-react'
-import { ai } from '../lib/ai'
-import { db } from '../lib/db'
-import { audio } from '../lib/audio'
-import { FAHIM } from '../badges'
-import { gradeLabel } from '../levels'
+import { ai } from './ai.js'
+import { db } from './db.js'
+import { audio } from './audio.js'
+import { FAHIM } from './badges.js'
+import { gradeLabel } from './levels.js'
 
 const GREETING = 'أهلًا بكِ! أنا فاهم 🦉 اضغطي على المايكروفون وتحدثي معي بصوتك: اسأليني عن استعارة حيّرتك، أو إعراب كلمة، أو معنى بيت — وسأجيبك صوتيًا بشرح وأمثلة.'
 const SUGGESTIONS = [
@@ -85,7 +85,7 @@ export default function TalkFahim({ profile }) {
     setInput('')
     setErr('')
     setSending(true)
-    const player = playerEl || (voiceOn ? new Audio() : null) // يُنشأ قبل الانتظار لأجل iOS
+    const player = playerEl || (voiceOn ? new Audio() : null)
     const userMsg = { role: 'user', content: text, createdAt: Date.now() }
     const withUser = [...messages, userMsg]
     setMessages(withUser)
@@ -120,7 +120,6 @@ export default function TalkFahim({ profile }) {
       }
       return
     }
-    // إيقاف التسجيل: نُنشئ مشغل الصوت داخل الضغطة ليعمل الرد الصوتي على iOS
     const player = voiceOn ? new Audio() : null
     setRecording(false)
     setTranscribing(true)
@@ -141,7 +140,6 @@ export default function TalkFahim({ profile }) {
 
   return (
     <div className="h-full flex flex-col bg-gradient-to-b from-[#f3faf6] to-white" dir="rtl">
-      {/* الرأس */}
       <header className="shrink-0 bg-white/90 backdrop-blur border-b border-stone-900/8 pt-[env(safe-area-inset-top,0px)]">
         <div className="max-w-3xl mx-auto px-3 md:px-6 py-2.5 flex items-center gap-2">
           <button onClick={() => navigate(-1)} aria-label="رجوع" className="w-11 h-11 rounded-full flex items-center justify-center text-stone-900/60 hover:bg-stone-900/5 transition"><ChevronRight size={20} /></button>
@@ -170,7 +168,6 @@ export default function TalkFahim({ profile }) {
         )}
       </header>
 
-      {/* المحادثة */}
       <div className="flex-1 min-h-0 overflow-y-auto">
         <div className="max-w-3xl mx-auto px-4 md:px-6 py-5 space-y-3">
           {displayed.map((m, i) => {
@@ -209,7 +206,6 @@ export default function TalkFahim({ profile }) {
         </div>
       </div>
 
-      {/* الإدخال */}
       <div className="shrink-0 border-t border-stone-900/8 bg-white pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]">
         <div className="max-w-3xl mx-auto px-4 md:px-6 pt-3">
           {err && <div className="text-red-700 text-xs mb-2">{err}</div>}
