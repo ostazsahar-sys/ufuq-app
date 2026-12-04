@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Layers, RefreshCw } from 'lucide-react'
-import { db } from '../lib/db'
-import Chart from './Chart'
-import { GRADES } from '../levels'
+import { db } from './db.js'
+import Chart from './Chart.jsx'
+import { GRADES } from './levels.js'
 
 const PARTS = [
   { track: 'exam-poetry', name: 'الشعر', color: '#b45309' },
