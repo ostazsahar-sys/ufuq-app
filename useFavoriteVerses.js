@@ -1,6 +1,6 @@
 import { useMemo, useState, useCallback } from 'react'
-import { db } from '../lib/db'
-import { useLive } from '../lib/useLive'
+import { db } from './db.js'
+import { useLive } from './useLive.js'
 
 // معرّف ثابت لكل بيت حتى لا يتكرر حفظه
 function hash(s) {
