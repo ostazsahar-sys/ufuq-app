@@ -1,15 +1,15 @@
 import { useState, useMemo, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { CheckCircle2, XCircle, Lightbulb, ChevronLeft, Award, RotateCcw, Home, BarChart3, BookMarked, Loader2, Medal, ScrollText, ChevronDown, KeyRound } from 'lucide-react'
-import { db } from '../lib/db'
-import { ai } from '../lib/ai'
-import { LEVELS } from '../levels'
-import { syncBadges } from '../badges'
-import { logActivity } from '../activity'
-import FooterCredit from '../components/FooterCredit'
-import Fahim from '../components/Fahim'
-import { weakSkills, raiseAlerts } from '../support'
-import { HessaNotice } from '../components/RemedyCards'
+import { db } from './db.js'
+import { ai } from './ai.js'
+import { LEVELS } from './levels.js'
+import { syncBadges } from './badges.js'
+import { logActivity } from './activity.js'
+import FooterCredit from './FooterCredit.jsx'
+import Fahim from './Fahim.jsx'
+import { weakSkills, raiseAlerts } from './support.js'
+import { HessaNotice } from './RemedyCards.jsx'
 
 const TIPS = {
   فهم: ['اقرئي السؤال مرتين، وابحثي عن الكلمة المفتاحية فيه قبل النظر في الخيارات.', 'ارجعي إلى سياق البيت أو الفقرة؛ المعنى يتحدد بالسياق لا بالكلمة وحدها.'],
@@ -378,142 +378,4 @@ export default function Quiz({ profile }) {
                 if (picked !== null) {
                   if (i === q.answer) cls = 'bg-secondary/15 border-secondary text-secondary'
                   else if (i === picked) cls = 'bg-red-500/12 border-red-400/60 text-red-800'
-                  else cls = 'bg-stone-900/[0.02] border-stone-900/5 text-stone-900/35'
-                }
-                return (
-                  <button
-                    key={i}
-                    onClick={() => pick(i)}
-                    disabled={picked !== null}
-                    className={`w-full text-right rounded-xl border px-4 py-3.5 font-poetry text-base leading-relaxed transition flex items-center gap-3 min-h-[52px] ${cls}`}
-                  >
-                    <span className="shrink-0 w-7 h-7 rounded-full border border-current/30 flex items-center justify-center text-xs font-display">
-                      {['أ', 'ب', 'ج', 'د'][i]}
-                    </span>
-                    <span className="flex-1">{c}</span>
-                    {picked !== null && i === q.answer && <CheckCircle2 size={18} className="shrink-0" />}
-                    {picked !== null && i === picked && i !== q.answer && <XCircle size={18} className="shrink-0" />}
-                  </button>
-                )
-              })}
-            </div>
-          )}
-
-          {/* سؤال مقالي */}
-          {q.type === 'open' && (
-            <div>
-              <textarea
-                value={openText}
-                onChange={(e) => setOpenText(e.target.value)}
-                disabled={openRevealed}
-                rows={5}
-                placeholder="اكتبي إجابتك التحليلية هنا — قيسي تذوقك ونقدك…"
-                className="w-full bg-stone-900/[0.04] border border-stone-900/12 rounded-2xl p-4 text-stone-900/90 font-poetry text-base leading-relaxed placeholder:text-stone-900/25 focus:border-primary/50 focus:outline-none resize-none"
-              />
-              {!openRevealed && (
-                <button
-                  onClick={() => setOpenRevealed(true)}
-                  disabled={!openText.trim()}
-                  className="mt-3 w-full bg-primary/15 border border-primary/40 text-primary font-display rounded-xl py-3 flex items-center justify-center gap-2 hover:bg-primary/25 transition disabled:opacity-40 min-h-[48px]"
-                >
-                  <BookMarked size={16} /> اعرضي الإجابة النموذجية وقارني
-                </button>
-              )}
-              {openRevealed && (
-                <div className="mt-3 bg-secondary/[0.07] border border-secondary/25 rounded-2xl p-4 rise-in">
-                  <div className="text-secondary text-xs font-display mb-2 flex items-center gap-1.5">
-                    <BookMarked size={13} /> الإجابة النموذجية
-                  </div>
-                  <p className="text-stone-900/80 text-sm md:text-base font-poetry leading-relaxed">{q.modelAnswer}</p>
-                  {selfGrade === null && (
-                    <div className="mt-4">
-                      <div className="text-stone-900/50 text-xs mb-2">قيّمي إجابتك بمقارنتها بالنموذجية:</div>
-                      <div className="flex gap-2">
-                        <button onClick={() => gradeOpen(true)} className="flex-1 bg-secondary/15 border border-secondary/40 text-secondary font-display rounded-xl py-2.5 text-sm hover:bg-secondary/25 transition min-h-[44px]">
-                          إجابتي وافية ✓
-                        </button>
-                        <button onClick={() => gradeOpen(false)} className="flex-1 bg-stone-900/[0.04] border border-stone-900/15 text-stone-900/60 font-display rounded-xl py-2.5 text-sm hover:border-stone-900/30 transition min-h-[44px]">
-                          تحتاج مراجعة
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* التغذية الراجعة */}
-          {answered && (
-            <div className="mt-5 space-y-3 rise-in">
-              {q.type === 'mcq' && (
-                <div className={`rounded-2xl border p-4 ${isCorrectMcq ? 'bg-secondary/10 border-secondary/35' : 'bg-red-500/8 border-red-400/30'}`}>
-                  <div className={`flex items-center gap-2 font-display text-sm mb-1.5 ${isCorrectMcq ? 'text-secondary' : 'text-red-700'}`}>
-                    {isCorrectMcq ? <><CheckCircle2 size={16} /> إجابة صحيحة — أحسنتِ!</> : <><XCircle size={16} /> إجابة خاطئة — إليك التوضيح</>}
-                  </div>
-                  {q.explanation && <p className="text-stone-900/75 text-sm leading-relaxed font-poetry">{q.explanation}</p>}
-                </div>
-              )}
-              {q.rule && (
-                <div className="rounded-2xl border border-primary/30 bg-primary/[0.08] p-4">
-                  <div className="text-primary text-xs font-display mb-1.5 flex items-center gap-1.5">
-                    <BookMarked size={13} /> {q.type === 'open' && state.examSection ? 'معايير التصحيح' : `بطاقة القاعدة ${q.skill === 'إعراب' || q.skill === 'نحو' ? 'النحوية' : 'البلاغية'}`}
-                  </div>
-                  <p className="text-stone-900/80 text-sm leading-relaxed font-poetry">{q.rule}</p>
-                </div>
-              )}
-              <button
-                onClick={next}
-                className="w-full bg-primary text-[#1a1408] font-display font-bold rounded-xl py-3.5 flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.98] transition min-h-[52px]"
-              >
-                {idx + 1 >= questions.length ? 'أنهي الاختبار وعرض النتيجة' : 'السؤال التالي'} <ChevronLeft size={17} />
-              </button>
-            </div>
-          )}
-        </div>
-
-        <FooterCredit className="mt-10" />
-      </div>
-    </div>
-  )
-}
-
-// مفتاح الإجابات والتعليلات — يظهر بعد إنهاء تدريبات الاختبارات الشاملة
-function AnswerKey({ questions, answers }) {
-  const L = ['أ', 'ب', 'ج', 'د', 'هـ']
-  return (
-    <section className="rise-in mt-8 text-right bg-white border border-stone-900/10 rounded-2xl p-4 md:p-5" style={{ animationDelay: '180ms' }}>
-      <div className="font-display text-stone-900 text-base flex items-center gap-2"><KeyRound size={17} className="text-primary" /> مفتاح الإجابات والتعليلات</div>
-      <div className="mt-4 space-y-3">
-        {questions.map((q, i) => {
-          const a = answers[i] || {}
-          const ok = !!a.correct
-          return (
-            <div key={i} className={`rounded-xl border p-3.5 ${ok ? 'border-secondary/30 bg-secondary/[0.05]' : 'border-red-300/50 bg-red-50/60'}`}>
-              <div className="flex items-start gap-2">
-                {ok ? <CheckCircle2 size={16} className="text-secondary shrink-0 mt-1" /> : <XCircle size={16} className="text-red-600 shrink-0 mt-1" />}
-                <div className="flex-1 min-w-0">
-                  <div className="text-[11px] font-display text-stone-900/45">{i + 1}. {q.label || q.skill || ''}</div>
-                  <div className="font-poetry text-stone-900 text-[15px] leading-relaxed">{q.question}</div>
-                  {q.type === 'mcq' ? (
-                    <div className="text-sm mt-2 space-y-1">
-                      {!ok && a.picked != null && <div className="text-red-700">إجابتك: {L[a.picked]}) {q.choices?.[a.picked]}</div>}
-                      <div className="text-secondary font-display">الإجابة الصحيحة: {L[q.answer]}) {q.choices?.[q.answer]}</div>
-                    </div>
-                  ) : (
-                    <div className="text-sm mt-2 space-y-1.5">
-                      {a.text && <div className="text-stone-900/60"><span className="font-display">إجابتك: </span>{a.text}</div>}
-                      <div className="text-stone-900/80"><span className="font-display text-secondary">النموذج الإرشادي: </span>{q.modelAnswer}</div>
-                    </div>
-                  )}
-                  {q.explanation && <p className="text-stone-900/65 text-sm leading-relaxed mt-2"><span className="font-display">التعليل: </span>{q.explanation}</p>}
-                  {q.rule && <p className="text-primary/90 text-sm leading-relaxed mt-1"><span className="font-display">{q.type === 'open' ? 'معايير التصحيح: ' : 'القاعدة: '}</span>{q.rule}</p>}
-                </div>
-              </div>
-            </div>
-          )
-        })}
-      </div>
-    </section>
-  )
-}
+                  else cls = 'bg-stone-900/[0.0
