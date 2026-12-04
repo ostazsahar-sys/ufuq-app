@@ -1,10 +1,10 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Feather, BookOpen, FileText, Loader2, ChevronLeft, CheckCircle2, AlertTriangle } from 'lucide-react'
-import { ai } from '../lib/ai'
-import { useLiveShared } from '../lib/useLive'
-import { gradeLabel } from '../levels'
-import FooterCredit from '../components/FooterCredit'
+import { ai } from './ai.js'
+import { useLiveShared } from './useLive.js'
+import { gradeLabel } from './levels.js'
+import FooterCredit from './FooterCredit.jsx'
 
 const SECTIONS = [
   {
