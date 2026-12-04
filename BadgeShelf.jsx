@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Medal, Loader2, Lock } from 'lucide-react'
-import { BADGES, syncBadges } from '../badges'
+import { BADGES, syncBadges } from './badges.js'
 
 /** رف الأوسمة: المكتسب يلمع، والمقفل يعرض الشرط ونسبة التقدم */
 export default function BadgeShelf({ refreshKey }) {
