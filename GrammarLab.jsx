@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { Loader2, Sparkles, Wand2, Target, RotateCcw, Info } from 'lucide-react'
-import { ai } from '../lib/ai'
-import { gradeLabel } from '../levels'
-import { logActivity } from '../activity'
-import FooterCredit from '../components/FooterCredit'
+import { ai } from './ai.js'
+import { gradeLabel } from './levels.js'
+import { logActivity } from './activity.js'
+import FooterCredit from './FooterCredit.jsx'
 
 const SAMPLES = [
   'وإذا المنيةُ أنشبتْ أظفارَها ... ألفيتَ كلَّ تميمةٍ لا تنفعُ',
