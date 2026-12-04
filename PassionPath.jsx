@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Compass, ChevronLeft, Loader2, Target } from 'lucide-react'
-import { db } from '../lib/db'
-import { useLiveShared } from '../lib/useLive'
-import { genreOf, EXTENDED_READING } from '../scenes'
+import { db } from './db.js'
+import { useLiveShared } from './useLive.js'
+import { genreOf, EXTENDED_READING } from './scenes.js'
 
 const levelFor = (avg) => (avg >= 85 ? { id: 'adeeb', name: 'الأديب' } : avg >= 70 ? { id: 'critic', name: 'الناقد' } : { id: 'explorer', name: 'المكتشف' })
 
