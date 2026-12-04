@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, Sprout, Stamp } from 'lucide-react'
-import { auth } from '../lib/auth'
-import { useLiveShared } from '../lib/useLive'
-import { ALERTS, STATUS, hessaLine } from '../support'
+import { auth } from './auth.js'
+import { useLiveShared } from './useLive.js'
+import { ALERTS, STATUS, hessaLine } from './support.js'
 
 function HessaAvatar() {
   return (
