@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { User, GraduationCap, Mail, CheckCircle2, Loader2 } from 'lucide-react'
-import { auth } from '../lib/auth'
-import { GRADES, gradeLabel } from '../levels'
-import FooterCredit from '../components/FooterCredit'
+import { auth } from './auth.js'
+import { GRADES, gradeLabel } from './levels.js'
+import FooterCredit from './FooterCredit.jsx'
 
 export default function Profile({ user, profile, saveProfile }) {
   const [name, setName] = useState(profile?.name || '')
