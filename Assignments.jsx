@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Trophy, ClipboardList, ChevronLeft, CheckCircle2 } from 'lucide-react'
-import { db } from '../lib/db'
-import { useLiveShared } from '../lib/useLive'
-import { localDay } from '../activity'
+import { db } from './db.js'
+import { useLiveShared } from './useLive.js'
+import { localDay } from './activity.js'
 
 /** التحديات والواجبات التي أرسلتها المعلمة لصف الطالبة */
 export default function Assignments({ profile }) {
