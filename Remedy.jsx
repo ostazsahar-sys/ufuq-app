@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { Loader2, Sprout, ChevronLeft, CheckCircle2, XCircle, RotateCcw, Home, Lightbulb, Target, Stamp } from 'lucide-react'
-import { db } from '../lib/db'
-import { ai } from '../lib/ai'
-import { gradeLabel } from '../levels'
-import { ALERTS, REMEDY_PASS, STATUS } from '../support'
-import { syncBadges } from '../badges'
-import FooterCredit from '../components/FooterCredit'
+import { db } from './db.js'
+import { ai } from './ai.js'
+import { gradeLabel } from './levels.js'
+import { ALERTS, REMEDY_PASS, STATUS } from './support.js'
+import { syncBadges } from './badges.js'
+import FooterCredit from './FooterCredit.jsx'
 
 const L = ['أ', 'ب', 'ج', 'د']
 const validMcq = (q) => q && q.question && Array.isArray(q.choices) && q.choices.length === 4 && Number.isInteger(Number(q.answer)) && Number(q.answer) >= 0 && Number(q.answer) < 4
