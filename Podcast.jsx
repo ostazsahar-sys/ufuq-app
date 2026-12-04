@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { X, Loader2, Play, Pause, Headphones, RotateCcw, SkipForward } from 'lucide-react'
-import { ai } from '../lib/ai'
-import { db } from '../lib/db'
-import { audio } from '../lib/audio'
-import { FAHIM } from '../badges'
+import { ai } from './ai.js'
+import { db } from './db.js'
+import { audio } from './audio.js'
+import { FAHIM } from './badges.js'
 
 const VOICES = { fahim: 'hamida', student: 'ghizlane' }
 const NAMES = { fahim: 'فاهم', student: 'ريم' }
@@ -139,7 +139,6 @@ export default function Podcast({ title, author, text, kind, grade, cacheId, ini
     stopAll()
     const run = runRef.current
     setErr('')
-    // تُنشأ عناصر الصوت داخل الضغطة ليسمح بها iOS
     if (!voiceRef.current) voiceRef.current = new Audio()
     if (!ambRef.current) {
       const amb = new Audio()
