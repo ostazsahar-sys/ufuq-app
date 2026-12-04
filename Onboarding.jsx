@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { LogIn, GraduationCap, User, Loader2, Sparkles, Feather, Camera, BarChart3 } from 'lucide-react'
-import { auth } from '../lib/auth'
-import { GRADES, ROLES, DEFAULT_SCHOOL } from '../levels'
-import FooterCredit from '../components/FooterCredit'
+import { auth } from './auth.js'
+import { GRADES, ROLES, DEFAULT_SCHOOL } from './levels.js'
+import FooterCredit from './FooterCredit.jsx'
 
 const FEATURES = [
   { icon: Camera, text: 'ماسح ضوئي ذكي: صوّري الصفحة فيأتيك الشرح والبلاغة والإعراب واختبار فوري' },
