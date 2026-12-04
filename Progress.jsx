@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BarChart3, Loader2, TrendingUp, Target } from 'lucide-react'
-import { useLive } from '../lib/useLive'
-import { db } from '../lib/db'
-import Chart from '../components/Chart'
-import FooterCredit from '../components/FooterCredit'
-import BadgeShelf from '../components/BadgeShelf'
-import Passport from '../components/Passport'
-import RemedyCards from '../components/RemedyCards'
-import SelfRecord from '../components/SelfRecord'
+import { useLive } from './useLive.js'
+import { db } from './db.js'
+import Chart from './Chart.jsx'
+import FooterCredit from './FooterCredit.jsx'
+import BadgeShelf from './BadgeShelf.jsx'
+import Passport from './Passport.jsx'
+import RemedyCards from './RemedyCards.jsx'
+import SelfRecord from './SelfRecord.jsx'
 
 const SKILL_ORDER = ['فهم', 'إعراب', 'بلاغة', 'تذوق']
 
