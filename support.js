@@ -1,8 +1,8 @@
 // نظام الإنذار الذكي والخطط العلاجية
 // كل إنذار سجلّ واحد لكل (طالبة × مهارة)؛ تقرؤه الطالبة صاحبته والمعلمة فقط.
-import { db } from './lib/db'
-import { auth } from './lib/auth'
-import { DASH_GROUP } from './activity'
+import { db } from './db.js'
+import { auth } from './auth.js'
+import { DASH_GROUP } from './activity.js'
 
 export const ALERTS = 'support_alerts'
 export const THRESHOLD = 60      // الحد المعياري للمهارة
