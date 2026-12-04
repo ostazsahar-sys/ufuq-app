@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ChevronLeft, Feather, ScrollText, FileText, Loader2 } from 'lucide-react'
-import { useLiveShared } from '../lib/useLive'
-import FooterCredit from '../components/FooterCredit'
+import { useLiveShared } from './useLive.js'
+import FooterCredit from './FooterCredit.jsx'
 
 const TRACKS = [
   { key: 'all', name: 'كل المسارات', icon: null },
