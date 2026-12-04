@@ -1,4 +1,4 @@
-import { db } from './lib/db'
+import { db } from './db.js'
 
 const IMG = 'https://api.whacka.app/storage/v1/object/public/app-images/0bd47091-0fb1-48cf-a67e-808e3b8ba429/images/'
 
