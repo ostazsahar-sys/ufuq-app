@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FAHIM } from '../badges'
+import { FAHIM } from './badges.js'
 
 /**
  * «فاهم» — المساعد الذكي: بومة كرتونية تتحدث بفقاعة كلام وتتفاعل مع إجابات الطالبة.
