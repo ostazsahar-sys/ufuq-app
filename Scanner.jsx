@@ -1,20 +1,20 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Camera, Loader2, X, RotateCcw, ChevronLeft, BookOpen, Sparkles, PenLine, CheckCircle2, AlertCircle, Bookmark, Feather, Heart, Network, Headphones, Mic, Landmark, Play } from 'lucide-react'
-import LiteraryScene from '../components/LiteraryScene'
-import MindMap from '../components/MindMap'
-import Podcast from '../components/Podcast'
-import { sceneForEra } from '../scenes'
-import { db } from '../lib/db'
-import CritiqueEditor from '../components/CritiqueEditor'
-import { useFavoriteVerses } from '../hooks/useFavoriteVerses'
-import { storage } from '../lib/storage'
-import { ai } from '../lib/ai'
-import { gradeLabel } from '../levels'
-import TapText from '../components/TapText'
-import WordSheet from '../components/WordSheet'
-import FooterCredit from '../components/FooterCredit'
-import ExplainLevels from '../components/ExplainLevels'
+import LiteraryScene from './LiteraryScene.jsx'
+import MindMap from './MindMap.jsx'
+import Podcast from './Podcast.jsx'
+import { sceneForEra } from './scenes.js'
+import { db } from './db.js'
+import CritiqueEditor from './CritiqueEditor.jsx'
+import { useFavoriteVerses } from './useFavoriteVerses.js'
+import { storage } from './storage.js'
+import { ai } from './ai.js'
+import { gradeLabel } from './levels.js'
+import TapText from './TapText.jsx'
+import WordSheet from './WordSheet.jsx'
+import FooterCredit from './FooterCredit.jsx'
+import ExplainLevels from './ExplainLevels.jsx'
 
 export default function Scanner({ profile }) {
   const navigate = useNavigate()
@@ -78,7 +78,7 @@ export default function Scanner({ profile }) {
     setErr('')
     try {
       const { url } = await storage.upload(file, file.name || 'scan.jpg')
-      const { json, text } = await ai.run(
+      const { json } = await ai.run(
         [
           `أنت "الماسح الضوئي الذكي" في تطبيق أُفُق لتحليل النصوص العربية — منهج المرحلة الثانوية (مدرسة الزوراء ح3)، وصف الطالبة: ${gradeLabel(profile?.grade)}.`,
           'اقرأ الصورة المرفقة (صفحة كتاب مدرسي أو ورقة عمل قد تحتوي نصًا شعريًا أو نثريًا مطبوعًا بالعربية).',
