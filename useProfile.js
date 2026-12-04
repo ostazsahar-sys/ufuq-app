@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
-import { auth } from '../lib/auth'
-import { db } from '../lib/db'
+import { auth } from './auth.js'
+import { db } from './db.js'
 
 /**
- * ملف الطالبة: الاسم الثلاثي والصف الدراسي.
- * يُقرأ من قاعدة البيانات الخاصة بالطالبة ويتزامن مع حالة تسجيل الدخول.
+- ملف الطالبة: الاسم الثلاثي والصف الدراسي.
+- يُقرأ من قاعدة البيانات الخاصة بالطالبة ويتزامن مع حالة تسجيل الدخول.
  */
 export function useProfile() {
   const [user, setUser] = useState(() => auth.getCurrentUser())
